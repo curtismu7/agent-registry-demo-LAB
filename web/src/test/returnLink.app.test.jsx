@@ -1,4 +1,4 @@
-// Opened from Customer Agent LAB: strip right below the simulation banner, Back in the header tools, the mapped story and persona preselected.
+// Opened from Customer Agent LAB: strip right below the skip link (the simulation banner is now the Real-or-mock modal), Back in the header tools, the mapped story and persona preselected.
 import React from "react";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
@@ -16,7 +16,7 @@ let live;
 beforeAll(async () => { live = await startLive(); });
 afterAll(async () => { await live.stop(); });
 beforeEach(async () => { await live.api("POST", "/api/reset"); });
-afterEach(() => { cleanup(); window.history.replaceState(null, "", "/"); });
+afterEach(() => { cleanup(); window.history.replaceState(null, "", "/"); sessionStorage.clear(); });
 
 const NOTE = { name: "Opened from Customer Agent LAB" };
 
@@ -38,12 +38,13 @@ describe("return link", () => {
     expect(verticalFor({ vertical: "constructor" })).toBeNull();
   });
 
-  it("UC39 in banking: banner then strip, header Back, Lifecycle tab with S02 and the banking persona", async () => {
+  it("UC39 in banking: skip link then strip (no banner), header Back, Lifecycle tab with S02 and the banking persona", async () => {
     window.history.replaceState(null, "", "/?from=customer-agent&uc=UC39&vertical=banking");
     render(<App />);
     const strip = screen.getByRole("note", NOTE);
     expect(strip.textContent).toContain("UC39");
-    expect(screen.getByTestId("banner").nextElementSibling).toBe(strip);
+    expect(strip.previousElementSibling).toBe(document.querySelector("a.skip"));
+    expect(document.querySelector(".banner")).toBeNull();
     await screen.findByRole("tablist");
     expect(screen.getAllByRole("button", { name: /Back to Customer Agent LAB/ })).toHaveLength(2);
     expect(document.querySelector("header.shell-bar .tools-right > button.return-link--header")).not.toBeNull();

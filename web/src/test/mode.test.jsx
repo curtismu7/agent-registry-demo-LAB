@@ -8,7 +8,7 @@ import { startLive } from "./liveServer.js";
 // The real server app, two flavours: a normal build (Mock only) and a build with Real configured (test seam).
 let live;
 beforeEach(() => { window.location.hash = "#/registry"; try { localStorage.clear(); } catch { /* none */ } });
-afterEach(async () => { cleanup(); await live?.stop(); live = null; });
+afterEach(async () => { cleanup(); sessionStorage.clear(); await live?.stop(); live = null; });
 const header = (container) => container.querySelector("header.shell-bar");
 const counting = () => { const calls = []; const f = globalThis.fetch; globalThis.fetch = (u, i = {}) => { calls.push(`${i.method || "GET"} ${u}`); return f(u, i); }; return calls; };
 

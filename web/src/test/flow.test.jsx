@@ -10,7 +10,7 @@ let live;
 beforeAll(async () => { live = await startLive(); });
 afterAll(async () => { await live.stop(); });
 beforeEach(async () => { setJsonView("raw"); await live.api("POST", "/api/reset"); window.location.hash = "#/registry"; document.documentElement.removeAttribute("data-present"); try { localStorage.clear(); } catch { /* none */ } });
-afterEach(cleanup);
+afterEach(() => { cleanup(); sessionStorage.clear(); });
 
 const open = async (tab) => {
   render(<App />);
@@ -20,14 +20,20 @@ const open = async (tab) => {
 const pick = (label, value) => userEvent.selectOptions(screen.getByLabelText(label), value);
 
 describe("shell", () => {
-  it("shows the Mock label at all times, including in presenter mode, on every tab", async () => {
+  it("opens on the MOCK modal (simulated registry, not the real product), which presenter mode and the tabs leave alone; no banner remains", async () => {
     await open();
-    expect(screen.getByTestId("banner")).toHaveTextContent("simulated registry, not the real product");
+    const modal = screen.getByTestId("mode-modal");
+    expect(modal).toHaveAttribute("data-mode", "mock");
+    expect(modal).toHaveTextContent("simulated registry, not the real product");
+    expect(modal).toHaveTextContent(/No tenant, no outbound network/);
+    expect(screen.queryByTestId("banner")).toBeNull();
+    expect(document.querySelector(".banner")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Present" }));
     expect(document.documentElement.dataset.present).toBe("1");
     for (const t of ["Lifecycle", "Gateway", "Diagram", "Raw", "Registry"]) {
       await userEvent.click(screen.getByRole("tab", { name: t }));
-      expect(screen.getByTestId("banner")).toBeVisible();
+      expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
+      expect(document.querySelector(".banner")).toBeNull();
     }
   });
   it("has the six tabs and moves between them with the arrow keys", async () => {

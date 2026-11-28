@@ -141,7 +141,7 @@ See [docs/architecture.md](docs/architecture.md), [docs/safety.md](docs/safety.m
 
 ## Web UI
 
-`npm run build` then `npm start` serves the UI and API together at the loopback URL it prints (default port 5010). For hot reload run `npm start` and, in another terminal, `npm run dev -w web` (Vite on 5011, proxying /api). The banner "simulated registry, not the real product" is always visible, including in presenter mode.
+`npm run build` then `npm start` serves the UI and API together at the loopback URL it prints (default port 5010). For hot reload run `npm start` and, in another terminal, `npm run dev -w web` (Vite on 5011, proxying /api). The page opens on a MOCK or REAL modal that says "simulated registry, not the real product" (once per mode per browser session, presenter mode included).
 
 ---
 
