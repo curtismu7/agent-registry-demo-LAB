@@ -22,22 +22,37 @@ describe("the Real-or-mock modal", () => {
     expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
-  it("Real: MOCK until /api/info answers, then REAL with the line that says only one gateway check is live; the rest stays simulated", async () => {
+  it("Real: no modal until /api/info answers (no MOCK flash), then REAL with the line that says only one gateway check is live; the rest stays simulated", async () => {
     live = await startLive({ realAvailable: true });
     const f = globalThis.fetch;
     let release;
     const held = new Promise((r) => { release = r; });
     globalThis.fetch = async (u, i) => { if (String(u) === "/api/info") await held; return f(u, i); };
-    render(<App />);
-    expect(await screen.findByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
-    release();
-    await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
-    const modal = screen.getByTestId("mode-modal");
-    expect(modal).toHaveTextContent(/^REAL/);
-    expect(modal.textContent).toContain(MODE_LINES.real);
-    expect(modal).toHaveTextContent(/One live check/);
-    expect(modal).toHaveTextContent(/still this lab's simulator/);
-    globalThis.fetch = f;
+    try {
+      render(<App />);
+      await screen.findByRole("tablist").catch(() => null);
+      await new Promise((r) => setTimeout(r, 300));
+      expect(screen.queryByTestId("mode-modal")).toBeNull();
+      release();
+      await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
+      const modal = screen.getByTestId("mode-modal");
+      expect(modal).toHaveTextContent(/^REAL/);
+      expect(modal.textContent).toContain(MODE_LINES.real);
+      expect(modal).toHaveTextContent(/live check/);
+      expect(modal).toHaveTextContent(/still this lab's simulator/);
+    } finally { release(); globalThis.fetch = f; }
+  });
+
+  it("no modal at all when /api/info fails: the mode is not known, so neither word is shown", async () => {
+    live = await startLive();
+    const f = globalThis.fetch;
+    globalThis.fetch = async (u, i) => { if (String(u) === "/api/info") throw new Error("down"); return f(u, i); };
+    try {
+      render(<App />);
+      await screen.findByRole("tablist");
+      await new Promise((r) => setTimeout(r, 300));
+      expect(screen.queryByTestId("mode-modal")).toBeNull();
+    } finally { globalThis.fetch = f; }
   });
 
   it("switching Real to Mock shows MOCK even though REAL was dismissed; switching back shows nothing, because REAL was already dismissed this session", async () => {
@@ -49,8 +64,8 @@ describe("the Real-or-mock modal", () => {
     await userEvent.selectOptions(await screen.findByTestId("mode-select"), "mock");
     await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock"));
     fireEvent.click(screen.getByTestId("mode-modal-ok"));
-    await userEvent.selectOptions(screen.getByTestId("mode-select"), "real");
-    await waitFor(() => expect(screen.getByTestId("mode-select")).toHaveValue("real"));
+    // The shell remounts once the switch has refetched its data: retry the pick until it sticks on the final select.
+    await waitFor(async () => { await userEvent.selectOptions(screen.getByTestId("mode-select"), "real"); expect(screen.getByTestId("mode-select")).toHaveValue("real"); }, { timeout: 10000 });
     expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 });

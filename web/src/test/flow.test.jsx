@@ -1,6 +1,6 @@
 import React from "react";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../App.jsx";
 import { setJsonView } from "../components/JsonPane.jsx";
@@ -17,12 +17,14 @@ const open = async (tab) => {
   await screen.findByRole("tablist");
   if (tab) { await userEvent.click(screen.getByRole("tab", { name: tab })); await waitFor(() => expect(screen.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true")); }
 };
+// The mode modal owns the keyboard while it is open: dismiss it before a test presses keys.
+const dismiss = async () => { fireEvent.click(await screen.findByTestId("mode-modal-ok")); await waitFor(() => expect(screen.queryByTestId("mode-modal")).toBeNull()); };
 const pick = (label, value) => userEvent.selectOptions(screen.getByLabelText(label), value);
 
 describe("shell", () => {
   it("opens on the MOCK modal (simulated registry, not the real product), which presenter mode and the tabs leave alone; no banner remains", async () => {
     await open();
-    const modal = screen.getByTestId("mode-modal");
+    const modal = await screen.findByTestId("mode-modal");
     expect(modal).toHaveAttribute("data-mode", "mock");
     expect(modal).toHaveTextContent("simulated registry, not the real product");
     expect(modal).toHaveTextContent(/No tenant, no outbound network/);
@@ -38,6 +40,7 @@ describe("shell", () => {
   });
   it("has the six tabs and moves between them with the arrow keys", async () => {
     await open();
+    await dismiss();
     expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Registry", "Lifecycle", "Gateway", "Diagram", "Raw", "Talk track"]);
     screen.getByRole("tab", { name: "Registry" }).focus();
     await userEvent.keyboard("{ArrowRight}");
@@ -45,6 +48,7 @@ describe("shell", () => {
   });
   it("rapid ArrowRight presses without pauses still advance one tab each", async () => {
     await open();
+    await dismiss();
     screen.getByRole("tab", { name: "Registry" }).focus();
     await userEvent.keyboard("{ArrowRight}{ArrowRight}");
     await waitFor(() => expect(screen.getByRole("tab", { name: "Gateway" })).toHaveAttribute("aria-selected", "true"));
