@@ -40,7 +40,7 @@ describe("the Real-or-mock modal", () => {
     globalThis.fetch = f;
   });
 
-  it("switching Real to Mock shows MOCK even though REAL was dismissed, and back to Real shows REAL again only if it was not dismissed", async () => {
+  it("switching Real to Mock shows MOCK even though REAL was dismissed; switching back shows nothing, because REAL was already dismissed this session", async () => {
     live = await startLive({ realAvailable: true });
     render(<App />);
     await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
