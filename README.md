@@ -4,7 +4,7 @@ Tier: Demo. Shows the life of a non-human identity, an AI agent, in an Agent Reg
 
 Repo: https://github.com/curtismu7/agent-registry-demo-LAB
 
-Everything is a mock. An in-process registry simulator and a tiny mock gateway run inside one Node process. With no gateway configured there is no tenant, no credential and no outbound network (a runtime netguard refuses and self-tests that); with one configured (see Real mode below), netguard allows that one gateway host and the Privilege card calls it when the page loads. Every key is an obviously fake `sk-MOCK-...` value.
+Everything is a mock. An in-process registry simulator and a tiny mock gateway run inside one Node process. In Mock there is no tenant, no credential and no outbound network (a runtime netguard refuses and self-tests that); only in Real, with a gateway configured (see Real mode below), netguard allows that one gateway host and the Privilege card calls it. Every key is an obviously fake `sk-MOCK-...` value.
 
 **Status: step AR2, integration and docs.** Server, simulator, gateway, stories, doctor and tests, a React + Vite UI with five tabs (Registry, Lifecycle, Gateway, Diagram, Raw), a ReactFlow lifecycle diagram, presenter mode and dark/light, Docker packaging (loopback publish pinned by a test), Learning Hub content pack, shelf entry, talk track and an optional owner-run live-check guide.
 
@@ -102,10 +102,10 @@ Under a Gateway-tab call and under each gateway step of a Lifecycle story, the p
 
 ## Mock and Real
 
-Every page header has a **Mock** / **Real** toggle (the pressed button is the current mode). The registry and the gateway are always in-process simulators. With no gateway configured the server calls nothing, `realAvailable` is `false`, the **Real** button is disabled and its tooltip says why; with one configured (see Real mode below) `realAvailable` is `true` and the Privilege card makes one live gateway check when the page loads, in either mode.
+Every page header has a **Mock** / **Real** toggle (the pressed button is the current mode). The registry and the gateway are always in-process simulators. In Mock the server calls nothing. With no gateway configured `realAvailable` is `false`, the **Real** button is disabled and its tooltip says why; with one configured (see Real mode below) `realAvailable` is `true`, Real is the starting mode, and only in Real does the Privilege card make one live gateway check (when the page loads and on retry). In Mock `POST /api/gateway-check` answers `409 {"error":"mock_mode"}` before any network access, and netguard permits no gateway host.
 
-- `GET /api/info` returns `{ source, realAvailable, realReason }`. `source` is `mock` here.
-- `POST /api/mode` takes exactly `{ "source": "mock" | "real" }`: anything else is `400`; `real` is `409` unless a gateway is configured. Switching needs no restart; the switch itself makes no outbound request.
+- `GET /api/info` returns `{ source, realAvailable, realReason }`. `source` is `mock` unless a gateway is configured (then Real is the starting mode).
+- `POST /api/mode` takes exactly `{ "source": "mock" | "real" }`: anything else is `400`; `real` is `409` unless a gateway is configured. Switching needs no restart; the switch itself makes no outbound request (it only adds or removes netguard's permit for the one gateway host).
 - The mode lives in memory, per app instance. After a successful switch the page refetches `/api/info`, the catalog and the registry data.
 - Real works only when `ARG_GW_URL`, `ARG_GW_APPS` and an `ARG_GW_KEY_<NAME>` are set. The tests also use a test-only `createApp({ realAvailable: true })` seam (never read from the environment) to prove the switch goes both ways.
 

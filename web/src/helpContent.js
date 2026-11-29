@@ -4,7 +4,7 @@ export const HELP_SECTIONS = [
     heading: "What this lab is",
     body: [
       "An AI agent is a non-human identity, so give it the same lifecycle you give a person: a named owner, the least scope it needs, an expiry, a grant to exactly one tool, a safe way to replace its credential, and a kill switch that works.",
-      "The page opens on a modal that says it: Mock: a simulated registry, not the real product; keys are fake sk-MOCK- values and addresses are reserved .invalid names. If a Privilege gateway is configured, the Privilege card still calls it when the page loads, even in Mock; with none configured, no network is used."
+      "The page opens on a modal that says it: Mock: a simulated registry, not the real product; keys are fake sk-MOCK- values and addresses are reserved .invalid names. No gateway or network is called in Mock."
     ]
   },
   {

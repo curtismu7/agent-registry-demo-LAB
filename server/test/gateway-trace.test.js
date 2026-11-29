@@ -10,6 +10,9 @@ import { runScenario } from '../src/runner.js';
 import { SCENARIOS, VERTICALS } from '../src/stories.js';
 import { llmSpec, mcpSpec, mcp, call, withServer, seeded } from './helpers.js';
 import { startFakeGateway, SESSION_ID } from './fakeGateway.js';
+import { createApp, startHttpServer } from '../src/app.js';
+import { createHealth } from '../src/health.js';
+import { installNetguard } from '../src/netguard.js';
 
 const decisionOf = (t, id) => t.decisions.find((d) => d.id === id);
 const outcomes = (t) => t.decisions.map((d) => `${d.id}:${d.outcome}`).join(' ');
@@ -161,4 +164,51 @@ test('real, 401 on the first call: one trace, authentication refused (inferred),
     assert.equal(decisionOf(t, 'grant').outcome, 'skipped');
     assert.ok(!JSON.stringify(body).includes(key));
   }, { behaviour: 'bad-key' });
+});
+
+// ---- Gated by mode: Mock never reaches the door --------------------------------------------------------------------------------
+// The REAL netguard is installed (not a stub). A door is configured in both cases; only the mode differs.
+async function withModeServer(fn, { origin, key }) {
+  const saved = { ...process.env };
+  Object.assign(process.env, { STANDALONE_ENV: '/nonexistent/none.env', ARG_GW_URL: origin, ARG_GW_APPS: 'flights-mcp', ARG_GW_KEY_TESTER: key });
+  const health = createHealth({ intervalMs: 3_600_000 });
+  await health.ready;
+  const guard = installNetguard();
+  const { server, url } = await startHttpServer({ port: 0, host: '127.0.0.1', app: createApp({ health, world: createWorld() }) });
+  const base = url.replace(/\/$/, '');
+  const post = (path, body) => fetch(`${base}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', origin: base }, body: JSON.stringify(body) }).then(async (r) => ({ status: r.status, body: await r.json() }));
+  try { await fn({ guard, post }); } finally { health.stop(); await new Promise((r) => server.close(r)); guard.restore(); for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k]; Object.assign(process.env, saved); }
+}
+
+test('mock: gateway-check answers 409 mock_mode with a door configured, before any network access: zero netguard attempts, no permit for the door origin', async () => {
+  const key = `fake-key-${randomBytes(12).toString('hex')}`;
+  await withModeServer(async ({ guard, post }) => {
+    assert.equal((await post('/api/mode', { source: 'mock' })).status, 200);
+    const r = await post('/api/gateway-check', {});
+    assert.equal(r.status, 409);
+    assert.equal(r.body.error, 'mock_mode');
+    assert.match(r.body.message, /Mock mode: no gateway is called/);
+    assert.deepEqual(guard.attempts, [], 'the refused check made no outbound attempt');
+    // netguard permits no origin in Mock: the door's own origin is refused and recorded like any other host
+    await assert.rejects(fetch('https://door.example.invalid/'), /network blocked/);
+    assert.deepEqual(guard.attempts, ['fetch:door.example.invalid']);
+  }, { origin: 'https://door.example.invalid', key });
+});
+
+test('mock then real: the fake door sees no request in Mock; after the switch to Real the same route works and the door is called', async () => {
+  const key = `fake-key-${randomBytes(12).toString('hex')}`;
+  const gw = await startFakeGateway({ key, behaviour: 'ok' });
+  try {
+    await withModeServer(async ({ guard, post }) => {
+      await post('/api/mode', { source: 'mock' });
+      assert.equal((await post('/api/gateway-check', {})).status, 409);
+      assert.equal(gw.seen.length, 0, 'Mock: the door received nothing');
+      assert.equal((await post('/api/mode', { source: 'real' })).status, 200);
+      const live = await post('/api/gateway-check', {});
+      assert.equal(live.status, 200);
+      assert.equal(live.body.listing.ok, true);
+      assert.ok(gw.seen.length > 0, 'Real: the door was called');
+      assert.deepEqual(guard.attempts, []);
+    }, { origin: gw.origin, key });
+  } finally { await gw.close(); }
 });
