@@ -27,7 +27,8 @@ describe("shell", () => {
     const modal = await screen.findByTestId("mode-modal");
     expect(modal).toHaveAttribute("data-mode", "mock");
     expect(modal).toHaveTextContent("simulated registry, not the real product");
-    expect(modal).toHaveTextContent(/No tenant, no outbound network/);
+    expect(modal).toHaveTextContent(/still calls it when the page loads, even in Mock/);
+    expect(modal).toHaveTextContent(/with none configured, no network is used/);
     expect(screen.queryByTestId("banner")).toBeNull();
     expect(document.querySelector(".banner")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Present" }));

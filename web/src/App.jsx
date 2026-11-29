@@ -23,8 +23,8 @@ import ModeModal from "./mode-modal/ModeModal.jsx";
 // The Real-or-mock modal's lines (it replaced the simulation banner). Real here is one live Privilege gateway check (tools/list, then one refused
 // tool call, answered by the gateway itself); the registry, grants, lifecycle stories and the Gateway tab's call simulator stay this lab's simulator.
 export const MODE_LINES = {
-  mock: "Mock only: simulated registry, not the real product. No tenant, no outbound network; every key is an obviously fake sk-MOCK- value and every address is a reserved .invalid name.",
-  real: "A live check runs through your configured Privilege gateway: tools/list, then one refused tool call, with the gateway's own answers. The registry, grants, lifecycle stories and the Gateway tab's call simulator are still this lab's simulator, not the real product.",
+  mock: "Mock: a simulated registry, not the real product; keys are fake sk-MOCK- values and addresses are reserved .invalid names. If a Privilege gateway is configured, the Privilege card still calls it when the page loads, even in Mock; with none configured, no network is used.",
+  real: "A live check runs through your configured Privilege gateway when the page loads and on retry: tools/list, then one refused tool call, with the gateway's own answers. The registry, grants, lifecycle stories and the Gateway tab's call simulator are still this lab's simulator, not the real product.",
 };
 export const TABS = [["registry", "Registry"], ["lifecycle", "Lifecycle"], ["gateway", "Gateway"], ["diagram", "Diagram"], ["raw", "Raw"], ["talk", "Talk track"]];
 const read = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
