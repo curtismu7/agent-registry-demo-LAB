@@ -10,7 +10,7 @@ export const HELP_SECTIONS = [
   {
     heading: "What was measured, and what was not",
     body: [
-      "The registry behaviour (register, grant, revoke, refusal codes, rotation-by-replacement, expiry) was built from observations on one test tenant. docs/safety.md lists each rule and whether it is verified or UNVERIFIED; docs/live-checks.md lets the owner compare with a real tenant.",
+      "The registry behaviour (register, grant, revoke, refusal codes, rotation-by-replacement, expiry) was built from observations on one test tenant. docs/safety.md lists each rule and whether it is verified or UNVERIFIED; the owner-only comparison steps in the repo's docs folder (instructions only, nothing in the lab runs them) let the owner compare with a real tenant.",
       "UNVERIFIED: whether workload tokens work on every gateway route — do not promise it."
     ]
   },
