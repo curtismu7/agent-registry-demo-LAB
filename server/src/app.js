@@ -18,7 +18,7 @@ const WEB_DIST = process.env.WEB_DIST || path.resolve(path.dirname(fileURLToPath
 const bad = (res, message, status = 400) => res.status(status).json({ error: status === 404 ? 'not_found' : status === 409 ? 'conflict' : 'bad_request', message });
 const MAX_ADVANCE_S = 10 * 365 * 86400;
 
-// Mock/Real: this demo is an in-process simulator with no real server to call, so Real is never available in a normal build.
+// Mock/Real: the registry and gateway are always in-process simulators; Real is available only when a gateway door is configured (ARG_GW_*).
 // `realAvailable` is a test-only seam (never read from the environment) so the switch itself can be tested.
 // Real is the shared gateway hop: an agent key from the shared settings file calling a live Privilege MCP door.
 const NO_REAL = 'Real is not configured: set ARG_GW_URL, ARG_GW_APPS and at least one ARG_GW_KEY_<NAME> in the shared settings file (~/Development/.env, or STANDALONE_ENV). Mock keeps working.';
@@ -76,7 +76,7 @@ export function createApp({ health = createHealth(), world: initialWorld = creat
   });
   api.use('/health', health.router);
   api.get('/info', (_req, res) => res.json(info()));
-  // The Mock/Real switch. Body is exactly {source: "mock" | "real"}. Nothing real exists to call, so Real is refused (409).
+  // The Mock/Real switch. Body is exactly {source: "mock" | "real"}. Real is refused (409) unless a gateway door is configured.
   api.post('/mode', (req, res) => {
     const b = req.body;
     if (!b || typeof b !== 'object' || Array.isArray(b) || Object.keys(b).length !== 1 || !['mock', 'real'].includes(b.source)) return bad(res, 'body must be exactly {"source": "mock" or "real"}');

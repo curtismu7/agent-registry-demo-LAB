@@ -36,7 +36,7 @@ export async function runChecks({ env = process.env } = {}) {
     add('scenarios', failed.length ? 'fail' : 'pass', failed.length ? `scenarios not behaving as written: ${failed.map((f) => f.id).join(', ')}` : `${results.length} scenario runs across ${VERTICALS.length} verticals all behave as written`);
   } catch (e) { add('scenarios', 'fail', e.message); }
 
-  add('tenant', 'pass', 'mock only: no tenant, no credentials, no outbound network');
+  add('tenant', 'pass', 'registry and gateway are simulated, no tenant is called; outbound only in Real, to the one configured gateway door');
   return checks;
 }
 

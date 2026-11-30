@@ -1,6 +1,6 @@
 # Architecture (step AR0)
 
-One Node process (ESM, Express). No database, no network.
+One Node process (ESM, Express). No database. No network in Mock; in Real, with a gateway configured, only that one gateway.
 
 ```
 server/src

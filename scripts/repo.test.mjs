@@ -144,6 +144,13 @@ test('web is the real React + Vite UI (no placeholder); package workspaces are s
   assert.ok(fs.existsSync(path.join(ROOT, 'web/src/tabs/DiagramTab.jsx')));
 });
 
+test('docs truth: shelf entry, package description and docs do not say the lab is Mock only or has no outbound network; Real may call one configured gateway', () => {
+  const stale = /mock only|no outbound network|no network\.|call out to anything\?\*\* No\./i;
+  const [d] = JSON.parse(read('docs/shelf-entry.json')).demos;
+  for (const [where, text] of [['shelf description', d.description], ['shelf notes', d.notes], ['package.json description', JSON.parse(read('package.json')).description], ['docs/safety.md', read('docs/safety.md')], ['docs/talk-track.md', read('docs/talk-track.md')], ['docs/architecture.md', read('docs/architecture.md')]]) assert.doesNotMatch(text, stale, where);
+  assert.match(d.description, /Real/);
+});
+
 test('shelf entry compose file points at this repo and exists; run.sh builds the UI before starting', () => {
   const [d] = JSON.parse(read('docs/shelf-entry.json')).demos;
   // The shelf entry names the compose file relative to the demo root (the folder the repos sit in); the shelf checks that it exists.

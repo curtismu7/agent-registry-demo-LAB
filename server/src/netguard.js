@@ -1,5 +1,5 @@
-// Runtime netguard: zero real outbound. Every non-loopback socket, DNS lookup, fetch and UDP send is refused and recorded.
-// The mock authorization server is in-process, so nothing in this app has a reason to leave the machine.
+// Runtime netguard: zero real outbound, except the one gateway origin Real mode permits (below). Every non-loopback socket, DNS lookup, fetch and UDP send is refused and recorded.
+// The mock registry and gateway are in-process, so only Real mode's live gateway check has a reason to leave the machine.
 import dns from 'node:dns';
 import net from 'node:net';
 import dgram from 'node:dgram';

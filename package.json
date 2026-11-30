@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Agent Registry lifecycle demo: register an AI agent as a non-human identity, grant it to a tool, rotate it by replacement, retire it, and watch the gateway refuse it (401/403/429). Mock only: an in-process registry simulator and a tiny mock gateway. No tenant, no outbound network.",
+  "description": "Agent Registry lifecycle demo: register an AI agent as a non-human identity, grant it to a tool, rotate it by replacement, retire it, and watch the gateway refuse it (401/403/429). An in-process registry simulator and a tiny mock gateway; no tenant is called. Only the optional Real check, when a gateway is configured, reaches one Privilege gateway door.",
   "license": "MIT",
   "workspaces": ["server", "web"],
   "engines": { "node": ">=26" },

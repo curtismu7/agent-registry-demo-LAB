@@ -5,12 +5,12 @@
       "name": "Agent Registry Lifecycle",
       "catalogId": "D11",
       "kind": "Demo",
-      "description": "Register an AI agent as a non-human identity, grant it to a tool, rotate it by replacement, retire it, and watch the gateway refuse it (401/403/429). Mock only.",
+      "description": "Register an AI agent as a non-human identity, grant it to a tool, rotate it by replacement, retire it, and watch the gateway refuse it (401/403/429). Simulated registry and gateway; the optional Real check calls one configured Privilege gateway.",
       "url": "http://localhost:5010",
       "healthPath": "/api/health",
       "composeFile": "agent-registry-demo-LAB/docker-compose.yml",
       "composeOverlays": [],
-      "notes": "Host-run: ./scripts/run.sh (port 5010). Mock only: no tenant, no credentials. Docker: HOST_PORT=5010 docker compose up --build -d (published on 127.0.0.1 only). composeFile is an absolute path on this machine; change it if the repo lives elsewhere."
+      "notes": "Host-run: ./scripts/run.sh (port 5010). Mock: no tenant, no credentials, no outbound call. Real needs a gateway door set in the shared settings file and reaches only that one gateway. Docker: HOST_PORT=5010 docker compose up --build -d (published on 127.0.0.1 only). composeFile is an absolute path on this machine; change it if the repo lives elsewhere."
     }
   ],
   "pingProducts": [
