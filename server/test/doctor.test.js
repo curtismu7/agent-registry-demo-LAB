@@ -9,6 +9,12 @@ test('doctor passes on a clean default environment and names every check', async
   assert.deepEqual(checks.map((c) => c.id), ['node', 'bind', 'port-range', 'story-hosts', 'story-keys', 'story-tokens', 'netguard', 'scenarios', 'tenant']);
 });
 
+test("doctor's tenant line does not claim zero outbound: Real can reach the one configured gateway door", async () => {
+  const { detail } = (await runChecks({ env: {} })).find((c) => c.id === 'tenant');
+  assert.doesNotMatch(detail, /mock only|no outbound network/i);
+  assert.match(detail, /only in Real/);
+});
+
 test('doctor fails on a bad port and on a non-loopback bind without opt-in', async () => {
   assert.equal((await runChecks({ env: { PORT: '5000' } })).find((c) => c.id === 'port-range').level, 'fail');
   assert.equal((await runChecks({ env: { PORT: '8080' } })).find((c) => c.id === 'port-range').level, 'fail');

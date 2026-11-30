@@ -24,7 +24,7 @@ About ten minutes. Start the demo (`./scripts/run.sh`, then http://localhost:501
 - **"What screens the agent's traffic, and who sees the audit trail?"** Separate demos: AI Guard sidecar (D12), kill switch and cost and rate cap enforcement (D14), audit trail (D17). Here the event list is small and only for the lifecycle.
 - **"Do workload tokens work on every route?"** UNVERIFIED on the gateway; do not promise it.
 - **"Are those real keys?"** No. They are `sk-MOCK-...` values, masked in the UI and traces.
-- **"Does it call out to anything?"** No. Outbound sockets are blocked by a guard with its own tests, and the server only listens on loopback.
+- **"Does it call out to anything?"** Not in Mock: outbound sockets are blocked by a guard with its own tests, and the server only listens on loopback. In Real, with a gateway configured, it makes one live check against that gateway and nothing else.
 
 ## If something goes wrong
 
