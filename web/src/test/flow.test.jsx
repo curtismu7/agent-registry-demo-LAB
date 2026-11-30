@@ -1,6 +1,6 @@
 import React from "react";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../App.jsx";
 import { setJsonView } from "../components/JsonPane.jsx";
@@ -10,28 +10,38 @@ let live;
 beforeAll(async () => { live = await startLive(); });
 afterAll(async () => { await live.stop(); });
 beforeEach(async () => { setJsonView("raw"); await live.api("POST", "/api/reset"); window.location.hash = "#/registry"; document.documentElement.removeAttribute("data-present"); try { localStorage.clear(); } catch { /* none */ } });
-afterEach(cleanup);
+afterEach(() => { cleanup(); sessionStorage.clear(); });
 
 const open = async (tab) => {
   render(<App />);
   await screen.findByRole("tablist");
   if (tab) { await userEvent.click(screen.getByRole("tab", { name: tab })); await waitFor(() => expect(screen.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true")); }
 };
+// The mode modal owns the keyboard while it is open: dismiss it before a test presses keys.
+const dismiss = async () => { fireEvent.click(await screen.findByTestId("mode-modal-ok")); await waitFor(() => expect(screen.queryByTestId("mode-modal")).toBeNull()); };
 const pick = (label, value) => userEvent.selectOptions(screen.getByLabelText(label), value);
 
 describe("shell", () => {
-  it("shows the Mock label at all times, including in presenter mode, on every tab", async () => {
+  it("opens on the MOCK modal (simulated registry, not the real product), which presenter mode and the tabs leave alone; no banner remains", async () => {
     await open();
-    expect(screen.getByTestId("banner")).toHaveTextContent("simulated registry, not the real product");
+    const modal = await screen.findByTestId("mode-modal");
+    expect(modal).toHaveAttribute("data-mode", "mock");
+    expect(modal).toHaveTextContent("simulated registry, not the real product");
+    expect(modal).toHaveTextContent("No gateway or network is called in Mock.");
+    expect(modal).not.toHaveTextContent(/even in Mock|when the page loads/);
+    expect(screen.queryByTestId("banner")).toBeNull();
+    expect(document.querySelector(".banner")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Present" }));
     expect(document.documentElement.dataset.present).toBe("1");
     for (const t of ["Lifecycle", "Gateway", "Diagram", "Raw", "Registry"]) {
       await userEvent.click(screen.getByRole("tab", { name: t }));
-      expect(screen.getByTestId("banner")).toBeVisible();
+      expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
+      expect(document.querySelector(".banner")).toBeNull();
     }
   });
   it("has the six tabs and moves between them with the arrow keys", async () => {
     await open();
+    await dismiss();
     expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Registry", "Lifecycle", "Gateway", "Diagram", "Raw", "Talk track"]);
     screen.getByRole("tab", { name: "Registry" }).focus();
     await userEvent.keyboard("{ArrowRight}");
@@ -39,6 +49,7 @@ describe("shell", () => {
   });
   it("rapid ArrowRight presses without pauses still advance one tab each", async () => {
     await open();
+    await dismiss();
     screen.getByRole("tab", { name: "Registry" }).focus();
     await userEvent.keyboard("{ArrowRight}{ArrowRight}");
     await waitFor(() => expect(screen.getByRole("tab", { name: "Gateway" })).toHaveAttribute("aria-selected", "true"));

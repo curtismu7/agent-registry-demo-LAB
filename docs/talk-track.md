@@ -1,6 +1,6 @@
 # Talk track for SEs
 
-About ten minutes. Start the demo (`./scripts/run.sh`, then http://localhost:5010/), pick a vertical, and turn on Present if the room is large. Everything is a mock: say so once, early, and move on. The banner at the top says it too.
+About ten minutes. Start the demo (`./scripts/run.sh`, then http://localhost:5010/), pick a vertical, and turn on Present if the room is large. Everything is a mock: say so once, early, and move on. The Mock modal the page opens on says it too.
 
 ## The one-sentence point
 

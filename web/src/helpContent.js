@@ -4,13 +4,13 @@ export const HELP_SECTIONS = [
     heading: "What this lab is",
     body: [
       "An AI agent is a non-human identity, so give it the same lifecycle you give a person: a named owner, the least scope it needs, an expiry, a grant to exactly one tool, a safe way to replace its credential, and a kill switch that works.",
-      "The banner says it: Mock only — a simulated registry, not the real product. No tenant, no outbound network; every key is an obviously fake sk-MOCK- value and every address is a reserved .invalid name."
+      "The page opens on a modal that says it: Mock: a simulated registry, not the real product; keys are fake sk-MOCK- values and addresses are reserved .invalid names. No gateway or network is called in Mock."
     ]
   },
   {
     heading: "What was measured, and what was not",
     body: [
-      "The registry behaviour (register, grant, revoke, refusal codes, rotation-by-replacement, expiry) was built from observations on one test tenant. docs/safety.md lists each rule and whether it is verified or UNVERIFIED; docs/live-checks.md lets the owner compare with a real tenant.",
+      "The registry behaviour (register, grant, revoke, refusal codes, rotation-by-replacement, expiry) was built from observations on one test tenant. docs/safety.md lists each rule and whether it is verified or UNVERIFIED; the owner-only comparison steps in the repo's docs folder (instructions only, nothing in the lab runs them) let the owner compare with a real tenant.",
       "UNVERIFIED: whether workload tokens work on every gateway route — do not promise it."
     ]
   },

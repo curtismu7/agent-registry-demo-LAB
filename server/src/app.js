@@ -47,14 +47,17 @@ export function createApp({ health = createHealth(), world: initialWorld = creat
   if (initialWorld) workspaces.get(DEFAULT_WORKSPACE);
   let world = initialWorld; // the default workspace's world (also what /api/reset swaps)
   const canReal = realAvailable === true || Boolean(realDoorFrom(process.env));
+  // The ONE origin Real may reach (the door's). Permitted in netguard only while the mode is Real: in Mock nothing is permitted.
+  let doorOrigin = null;
   if (canReal) {
-    // Real mode may reach exactly the door origin; every other outbound stays blocked and recorded.
     const cfg = doorConfig((() => { try { return fs.readFileSync(process.env.STANDALONE_ENV || `${process.env.HOME || ''}/Development/.env`, 'utf8'); } catch { return ''; } })(), 'ARG');
     const origin = cfg.ok ? cfg.origin : (realDoorFrom(process.env)?.origin ?? null);
     const envOrigin = Object.entries(process.env).find(([k]) => k === 'ARG_GW_URL')?.[1];
-    if (envOrigin || origin) setAllowedOrigins([envOrigin || origin].filter(Boolean));
+    doorOrigin = envOrigin || origin || null;
   }
   const modeState = { source: canReal ? 'real' : 'mock' };
+  const applyNetguardPermit = () => setAllowedOrigins(modeState.source === 'real' && doorOrigin ? [doorOrigin] : []);
+  applyNetguardPermit();
   const info = () => ({ source: modeState.source, realAvailable: canReal, realReason: canReal ? null : NO_REAL, workspace: DEFAULT_WORKSPACE, version: (() => { try { return JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version || null; } catch { return null; } })() });
   const app = express();
   app.disable('x-powered-by');
@@ -79,12 +82,15 @@ export function createApp({ health = createHealth(), world: initialWorld = creat
     if (!b || typeof b !== 'object' || Array.isArray(b) || Object.keys(b).length !== 1 || !['mock', 'real'].includes(b.source)) return bad(res, 'body must be exactly {"source": "mock" or "real"}');
     if (b.source === 'real' && !canReal) return bad(res, NO_REAL, 409);
     modeState.source = b.source;
+    applyNetguardPermit();
     return res.json(info());
   });
 
   // One real gateway check: tools/list through the door with the agent key, then the gateway's refusal for a
-  // tool nothing grants. The gateway's own words come back unaltered (keys scrubbed). 409 while in mock.
+  // tool nothing grants. The gateway's own words come back unaltered (keys scrubbed). Gated by mode: in Mock it answers 409 before
+  // it reads any gateway setting, builds a door or touches the network, and netguard permits no origin.
   api.post('/gateway-check', async (req, res) => {
+    if (modeState.source !== 'real') return res.status(409).json({ error: 'mock_mode', message: 'Mock mode: no gateway is called. Switch to Real to run the gateway check.' });
     const door = realDoorFrom(process.env);
     if (!door) return bad(res, NO_REAL, 409);
     if (req.body && Object.keys(req.body).some((k) => !['app', 'caller'].includes(k))) return bad(res, 'the only accepted body fields are { "app", "caller" }');

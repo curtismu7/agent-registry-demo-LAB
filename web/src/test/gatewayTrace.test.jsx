@@ -11,7 +11,7 @@ import { startFakeGateway } from "../../../server/test/fakeGateway.js";
 
 let live;
 beforeEach(() => { setJsonView("raw"); window.location.hash = "#/registry"; try { localStorage.clear(); } catch { /* none */ } });
-afterEach(async () => { cleanup(); await live?.stop(); live = null; });
+afterEach(async () => { cleanup(); sessionStorage.clear(); await live?.stop(); live = null; });
 
 const open = async (tab) => {
   render(<App />);

@@ -9,7 +9,7 @@ import { startLive } from "./liveServer.js";
 let live;
 beforeAll(async () => { live = await startLive(); });
 afterAll(async () => { await live.stop(); });
-afterEach(() => { cleanup(); window.location.hash = ""; });
+afterEach(() => { cleanup(); window.location.hash = ""; sessionStorage.clear(); });
 
 const mark = (status, label, extra = {}) => ({ status, label, note: "", updatedAt: "2026-11-15", source: "shipped", ...extra });
 function withShelf(payload) {

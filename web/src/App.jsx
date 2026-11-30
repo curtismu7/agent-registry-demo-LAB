@@ -18,7 +18,14 @@ import TopMenu from "./top-menu/TopMenu.jsx";
 import { setPresenter, initPresenter, presenterOn } from "./presenter.js";
 import PrivilegeCheck from "./privilege-check/PrivilegeCheck.jsx";
 import RealGatewayTrace from "./components/RealGatewayTrace.jsx";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 
+// The Real-or-mock modal's lines (it replaced the simulation banner). Real here is one live Privilege gateway check (tools/list, then one refused
+// tool call, answered by the gateway itself); the registry, grants, lifecycle stories and the Gateway tab's call simulator stay this lab's simulator.
+export const MODE_LINES = {
+  mock: "Mock: a simulated registry, not the real product; keys are fake sk-MOCK- values and addresses are reserved .invalid names. No gateway or network is called in Mock.",
+  real: "A live check runs through your configured Privilege gateway when the page loads and on retry: tools/list, then one refused tool call, with the gateway's own answers. The registry, grants, lifecycle stories and the Gateway tab's call simulator are still this lab's simulator, not the real product.",
+};
 export const TABS = [["registry", "Registry"], ["lifecycle", "Lifecycle"], ["gateway", "Gateway"], ["diagram", "Diagram"], ["raw", "Raw"], ["talk", "Talk track"]];
 const read = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* not remembered */ } };
@@ -60,11 +67,9 @@ export default function App() {
   const shell = (body) => (
     <>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
-      <div className="banner" role="note" data-testid="banner">
-        <strong>Mock only: simulated registry, not the real product.</strong> An in-process stand-in for the Agent Registry and gateway. No tenant, no outbound network, every key is an obviously fake <code>sk-MOCK-</code> value, and every address is a reserved <code>.invalid</code> name.
-      </div>
       <ReturnLink app="agent-registry-demo" />
       {body}
+      <ModeModal mode={info ? (info.source === "real" ? "real" : "mock") : null} lines={MODE_LINES} storageKey="areg-mode" />
     </>
   );
   return shell(<Shell key={reload} loadError={loadError} ready={Boolean(catalog && world)} info={info} onSelectMode={selectMode} modeError={modeError} catalog={catalog} setCatalog={setCatalog} world={world} refresh={refresh} tab={tab} theme={theme} setTheme={setTheme} present={present} setPresent={setPresent} initialScenario={scenarioFor(handoff)} />);
