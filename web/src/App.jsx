@@ -124,6 +124,10 @@ function Shell({ loadError, ready, info, onSelectMode, modeError, catalog, setCa
     go(id); tabRefs.current[id]?.focus();
   };
 
+  // The vendored card calls POST /api/gateway-check whenever the server says Real is available, but the server answers 409 in Mock, so in Mock with
+  // a gateway configured that call could only fail. Show the card only once info is known and the call can succeed (Real) or is never made
+  // (Real not configured: the card then just shows what Real needs).
+  const showGatewayCard = Boolean(info) && (info.source === "real" || !info.realAvailable);
   const app = { catalog, cast, world, refresh, selected, setSelected, live, addLive, run, scenarioId, setScenarioId, doRun, running, runError, cursor, setCursor, boxes, setBoxes, present, theme, go };
   const Panel = { registry: RegistryTab, lifecycle: LifecycleTab, gateway: GatewayTab, diagram: DiagramTab, raw: RawTab, talk: TalkTrackTab }[tab];
 
@@ -145,7 +149,7 @@ function Shell({ loadError, ready, info, onSelectMode, modeError, catalog, setCa
               present={{ active: present, onToggle: togglePresent, label: "Present" }}
               talkTrack={{ active: tab === "talk", onToggle: () => go("talk") }}
               help={{ onClick: () => setHelpOpen(true), title: "What this lab is, and what is simulated" }}
-              version={info?.version || null}
+              /* no version / onVersion on purpose: without onVersion the menu's version button opens the shared ReleaseNotes.jsx, which is another lab's notes */
               onReset={resetAll}
             >
               <VerifyMark id="agent-registry-demo" />
@@ -162,7 +166,7 @@ function Shell({ loadError, ready, info, onSelectMode, modeError, catalog, setCa
       </div>
       <main className="page" id="main" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={-1}>
 
-        {tab === "registry" || tab === "gateway" || tab === "diagram" ? <PrivilegeCheck /> : <PrivilegeCheck primaryRetry />}
+        {showGatewayCard && (tab === "registry" || tab === "gateway" || tab === "diagram" ? <PrivilegeCheck /> : <PrivilegeCheck primaryRetry />)}
         <RealGatewayTrace info={info} />
         <p className="lede" data-admin-only>{fill("{{custodian}} registers {{agent_label}}, grants it to {{app}}, rotates it by replacement and retires it. Switch the persona to change the cast.", cast)}</p>
         <Panel app={app} />

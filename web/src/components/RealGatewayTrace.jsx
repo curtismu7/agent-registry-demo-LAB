@@ -6,7 +6,7 @@ import { call } from "../lib/api.js";
 // more only when asked, so the page never makes extra live calls by itself, and shows each HTTP exchange with the key redacted at capture.
 export default function RealGatewayTrace({ info }) {
   const [state, setState] = useState({ phase: "idle", exchanges: [] });
-  if (!info?.realAvailable) return null;
+  if (info?.source !== "real" || !info.realAvailable) return null; // Mock: the server answers 409 mock_mode, so the button is never offered
 
   async function run() {
     setState({ phase: "running", exchanges: [] });
