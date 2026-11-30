@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Mock makes no gateway call: in Mock the page no longer posts `/api/gateway-check` (the server answers 409 there) and does not show the Real-only "What Privilege did" button; with no gateway configured the card still says what Real needs. The header no longer shows a version button, which opened another lab's (Token Workbench) release notes. The server's 409 guard is unchanged.
 - Verification mark in the header: the shared `VerifyMark` (vendored byte for byte from AI-DEMO-Standalone `shared/verify-mark`, pinned) shows this lab's Verified / In progress mark from the demo shelf, at the end of the header's top menu, next to the Shelf link (the top menu gives the badge its own pill, so its text keeps contrast on the dark bar in both themes). It reads the same `GET /api/shelf` call the Shelf link makes, so it shows through the lab-proxy and nothing when the lab is opened on its own port, when the shelf has no mark for it, or when the shelf is unreachable.
 
 ## 0.1.0 (step AR0)
