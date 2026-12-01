@@ -107,6 +107,7 @@ Every page header has a **Mock** / **Real** toggle (the pressed button is the cu
 - `GET /api/info` returns `{ source, realAvailable, realReason }`. `source` is `mock` unless a gateway is configured (then Real is the starting mode).
 - `POST /api/mode` takes exactly `{ "source": "mock" | "real" }`: anything else is `400`; `real` is `409` unless a gateway is configured. Switching needs no restart; the switch itself makes no outbound request (it only adds or removes netguard's permit for the one gateway host).
 - The mode lives in memory, per app instance. After a successful switch the page refetches `/api/info`, the catalog and the registry data.
+- Modes are server-global, not per page: a page learns the mode when it loads or when its own switch fires, so if a second client flips the server's mode, an already open page keeps showing the old mode until it is reloaded or its own switch is used.
 - Real works only when `ARG_GW_URL`, `ARG_GW_APPS` and an `ARG_GW_KEY_<NAME>` are set. The tests also use a test-only `createApp({ realAvailable: true })` seam (never read from the environment) to prove the switch goes both ways.
 
 Try it (server running):

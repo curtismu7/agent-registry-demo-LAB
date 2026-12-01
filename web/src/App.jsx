@@ -127,6 +127,7 @@ function Shell({ loadError, ready, info, onSelectMode, modeError, catalog, setCa
   // The vendored card calls POST /api/gateway-check whenever the server says Real is available, but the server answers 409 in Mock, so in Mock with
   // a gateway configured that call could only fail. Show the card only once info is known and the call can succeed (Real) or is never made
   // (Real not configured: the card then just shows what Real needs).
+  // TODO(re-vendor): drop this guard and pass `skipInMock` to <PrivilegeCheck /> after the next re-vendor of shared/privilege-check (the canonical card has that opt-in prop since AI-DEMO-Standalone #811; this vendored copy does not). Until then the whole card is hidden in Mock with a gateway configured.
   const showGatewayCard = Boolean(info) && (info.source === "real" || !info.realAvailable);
   const app = { catalog, cast, world, refresh, selected, setSelected, live, addLive, run, scenarioId, setScenarioId, doRun, running, runError, cursor, setCursor, boxes, setBoxes, present, theme, go };
   const Panel = { registry: RegistryTab, lifecycle: LifecycleTab, gateway: GatewayTab, diagram: DiagramTab, raw: RawTab, talk: TalkTrackTab }[tab];
