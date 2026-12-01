@@ -2,7 +2,7 @@
 
 ## Hard rules, each pinned by a test
 
-- **Simulated; no outbound call in Mock.** No tenant, no credential. In Real, only when a gateway door is configured, `netguard` permits that one gateway host and nothing else. `netguard` refuses and records every non-loopback socket, DNS lookup, `fetch` and UDP send, and proves it with a self-test that doctor and `/api/health` run.
+- **Simulated; no outbound call in Mock.** No tenant, no credential. In Mock, `netguard` permits no host: it refuses and records every non-loopback socket, DNS lookup, `fetch` and UDP send. In Real, only when a gateway door is configured, it also permits the socket, DNS lookup and `fetch` for that one gateway hostname (any port) and still refuses and records everything else, including every UDP send and every `dns.resolve*` call. A self-test that doctor and `/api/health` run proves the refusals against a reserved `.invalid` host.
 - **Loopback only.** Binds 127.0.0.1 unless `AREG_BIND` is set on purpose. The Host header must be a loopback name (DNS rebinding). A write with a cross-origin `Origin` or a cross-site `Sec-Fetch-Site` is refused.
 - **Fake keys only.** Every key is `sk-MOCK-` plus 54 base32 characters. Any other `sk-` value in a story fails doctor. Traces mask keys to their first and last four characters. RealKey is never returned by a read and never echoed.
 - **Reserved hosts only.** Every host in shipped text is `.invalid` or `.example` (or loopback). Doctor scans every story.

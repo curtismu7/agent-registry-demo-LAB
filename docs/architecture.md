@@ -12,7 +12,7 @@ server/src
   stories.js    scenario and vertical data, {{cast}} rendering
   runner.js     executes a story against a fresh world, records steps and traces
   safety.js     loopback bind, Host check, same-origin writes, port range, host and key scans, cleanText
-  netguard.js   refuses and records every non-loopback socket, DNS lookup, fetch and UDP send; self-tested
+  netguard.js   in Mock refuses and records every non-loopback socket, DNS lookup, fetch and UDP send; in Real permits the one configured gateway hostname (not UDP) and refuses the rest; self-tested
   doctor.js     the checks behind `npm run doctor` and GET /api/health
   health.js     demo-health/1
   app.js        /api routes; serves web/dist when it exists

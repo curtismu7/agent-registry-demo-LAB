@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { validatePack } from './validate-content-pack.mjs';
 import { buildPack } from './build-content-pack.mjs';
-import { MUTATIONS } from './mutation-check.mjs';
+import { MUTATIONS, targetProblems } from './mutation-check.mjs';
 import { portProblem, scanHosts, scanKeys } from '../server/src/safety.js';
 import { RULES } from '../server/src/registry.js';
 
@@ -128,6 +128,32 @@ test('the forbidden-strings list is never read or embedded by the repo', () => {
 test('every mutation names a real file and the rules table lists every rule the mutations pin', () => {
   for (const [label, file] of MUTATIONS) assert.ok(fs.existsSync(path.join(ROOT, 'server/src', file)), `${label}: ${file}`);
   for (const id of ['virtual-key-immutable', 'no-rotate-endpoint', 'llm-needs-real-key', 'never-delete-llm', 'grants-by-name', 'native-caps-429', 'guardrail-copied-with-spec', 'expired-edit-renews', 'workload']) assert.ok(MUTATIONS.some(([l]) => l.includes(id)), `no mutation pins ${id}`);
+});
+
+test('mutation targets: every mutation finds its target line exactly once in the current source (a mutation that finds nothing tests nothing)', () => {
+  assert.deepEqual(targetProblems(), []);
+});
+
+test('mutation-check fails loudly: a missing target or an empty selection exits non-zero and runs no test', () => {
+  assert.ok(targetProblems([['gone', 'netguard.js', 'this line is not in the source']]).some((p) => /occurs 0 times/.test(p)));
+  assert.ok(targetProblems([['no file', 'no-such-file.js', 'x']]).some((p) => /cannot be read/.test(p)));
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/mutation-check.mjs'), '--only', 'no-such-mutation-label'], { encoding: 'utf8' });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /nothing was run/);
+});
+
+test('docs truth: the netguard rule says what is true in each mode (Mock permits no host; Real permits the one gateway), wherever it is stated', () => {
+  for (const f of ['README.md', 'CLAUDE.md', 'docs/safety.md', 'docs/architecture.md', 'docs/live-checks.md']) {
+    for (const line of read(f).split('\n').filter((l) => /every non-loopback socket/i.test(l))) {
+      assert.match(line, /\bMock\b/, `${f}: the "every non-loopback socket" rule must say it holds in Mock: ${line.slice(0, 120)}`);
+      assert.match(line, /\bReal\b/, `${f}: ...and what Real permits: ${line.slice(0, 120)}`);
+    }
+  }
+  assert.match(read('docs/safety.md'), /In Mock, `netguard` permits no host/);
+});
+
+test('README states that modes are server-global and an open page can show a stale mode', () => {
+  assert.match(read('README.md'), /Modes are server-global[^\n]*already open page keeps showing the old mode/);
 });
 
 test('no crypto.generateKeyPairSync anywhere (aborts under GC on Node 20 here)', () => {
