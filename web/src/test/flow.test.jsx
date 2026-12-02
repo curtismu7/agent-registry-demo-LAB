@@ -4,18 +4,20 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import userEvent from "@testing-library/user-event";
 import App from "../App.jsx";
 import { setJsonView } from "../components/JsonPane.jsx";
+import { setPresenter } from "../presenter.js";
 import { startLive, seedKey } from "./liveServer.js";
 
 let live;
 beforeAll(async () => { live = await startLive(); });
 afterAll(async () => { await live.stop(); });
-beforeEach(async () => { setJsonView("raw"); await live.api("POST", "/api/reset"); window.location.hash = "#/registry"; document.documentElement.removeAttribute("data-present"); try { localStorage.clear(); } catch { /* none */ } });
+beforeEach(async () => { setJsonView("raw"); await live.api("POST", "/api/reset"); window.location.hash = "#/registry"; setPresenter(false); try { localStorage.clear(); } catch { /* none */ } });
 afterEach(() => { cleanup(); sessionStorage.clear(); });
 
 const open = async (tab) => {
-  render(<App />);
-  await screen.findByRole("tablist");
+  const view = render(<App />);
+  await screen.findByTestId("top-menu");
   if (tab) { await userEvent.click(screen.getByRole("tab", { name: tab })); await waitFor(() => expect(screen.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true")); }
+  return view;
 };
 // The mode modal owns the keyboard while it is open: dismiss it before a test presses keys.
 const dismiss = async () => { fireEvent.click(await screen.findByTestId("mode-modal-ok")); await waitFor(() => expect(screen.queryByTestId("mode-modal")).toBeNull()); };
@@ -39,6 +41,10 @@ describe("shell", () => {
       expect(document.querySelector(".banner")).toBeNull();
     }
   });
+  it("keeps unselected tab backgrounds transparent against the dark shell", async () => {
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync("src/app.css", "utf8")).toMatch(/\.shell-bar__nav \.tab \{ background: transparent;/);
+  });
   it("has the six tabs and moves between them with the arrow keys", async () => {
     await open();
     await dismiss();
@@ -54,12 +60,31 @@ describe("shell", () => {
     await userEvent.keyboard("{ArrowRight}{ArrowRight}");
     await waitFor(() => expect(screen.getByRole("tab", { name: "Gateway" })).toHaveAttribute("aria-selected", "true"));
   });
-  it("cycles the theme and the persona changes the cast", async () => {
-    await open();
-    await userEvent.selectOptions(screen.getByTestId("theme-select"), "light");
+  it("uses one final-UI header with tabs, one View menu, theme, text size and persona controls", async () => {
+    const { container } = await open();
+    const bar = container.querySelector("header.shell-bar");
+    expect(bar.querySelector('[role="tablist"]')).not.toBeNull();
+    expect(container.querySelectorAll('[data-testid="view-menu"]')).toHaveLength(1);
+    expect(screen.queryByTestId("theme-select")).toBeNull();
+    await userEvent.click(screen.getByTestId("view-menu"));
+    await userEvent.click(screen.getByTestId("view-theme-light"));
     expect(document.documentElement.dataset.theme).toBe("light");
+    await userEvent.click(screen.getByTestId("view-font-L"));
+    expect(document.documentElement.style.getPropertyValue("--fs")).toBe("18px");
+    expect(screen.getByTestId("view-font-L")).toHaveAttribute("aria-pressed", "true");
+    await userEvent.keyboard("{Escape}");
     await userEvent.selectOptions(screen.getByTestId("vertical-select"), "banking");
     await waitFor(() => expect(screen.getByText(/Alice registers Payments Agent/)).toBeInTheDocument());
+  });
+  it("keeps presenter state in sync with its keyboard shortcut", async () => {
+    await open();
+    await dismiss();
+    await userEvent.keyboard("p");
+    await waitFor(() => expect(screen.getByTestId("presenter")).toHaveAttribute("aria-pressed", "true"));
+    expect(document.documentElement.dataset.present).toBe("1");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getByTestId("presenter")).toHaveAttribute("aria-pressed", "false"));
+    expect(document.documentElement.dataset.present).not.toBe("1");
   });
 });
 

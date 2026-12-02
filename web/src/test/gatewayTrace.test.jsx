@@ -15,7 +15,7 @@ afterEach(async () => { cleanup(); sessionStorage.clear(); await live?.stop(); l
 
 const open = async (tab) => {
   render(<App />);
-  await screen.findByRole("tablist");
+  await screen.findByTestId("top-menu");
   if (tab) { await userEvent.click(screen.getByRole("tab", { name: tab })); await waitFor(() => expect(screen.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true")); }
 };
 

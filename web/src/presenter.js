@@ -12,9 +12,11 @@ export function setPresenter(next) {
   on = Boolean(next);
   try { localStorage.setItem("areg.present", on ? "1" : "0"); } catch { /* not remembered */ }
   apply();
+  return on;
 }
 export function initPresenter() {
   try { if (new URLSearchParams(window.location.search).get("presenter") === "1") on = true; } catch { /* no URL */ }
   apply();
+  return on;
 }
 export function presenterOn() { return on; }
