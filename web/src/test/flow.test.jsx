@@ -45,6 +45,17 @@ describe("shell", () => {
     const { readFileSync } = await import("node:fs");
     expect(readFileSync("src/app.css", "utf8")).toMatch(/\.shell-bar__nav \.tab \{ background: transparent;/);
   });
+  it("keeps the desktop tablist out of the phone without hiding its sheet copy, and bounds form controls", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync("src/app.css", "utf8");
+    expect(css).toMatch(/\.shell-brand, \.shell-right \{ flex: none; \}/);
+    expect(css).toMatch(/\.tabbar \{ display: flex; overflow-x: auto; flex: 1 1 0;/);
+    expect(css).toMatch(/@container shell \(max-width: 599px\) \{\s*\.shell-bar > \.shell-bar__nav, \.shell-bar > \.shell-right > \.top-menu__row > \[data-testid="mode-seg"\] \{ display: none; \}/);
+    expect(css).toMatch(/@container shell \(min-width: 600px\) and \(max-width: 1599px\) \{\s*\.shell-bar \.shell-brand__tag \{ display: none; \}/);
+    expect(css).toMatch(/@container shell \(min-width: 600px\) and \(max-width: 1199px\) \{\s*\.shell-bar > \.shell-right > \.top-menu__row \{ flex-wrap: nowrap; \}\s*\.shell-bar > \.shell-right > \.top-menu__row > \.hide-sm \{ display: none; \}\s*\.shell-bar \.tbtn\.shell__menu \{ display: inline-flex; \}/);
+    expect(css).toMatch(/@media \(max-width: 599px\) \{\s*\.shell-bar \{ padding-block: 0\.5rem; \}/);
+    expect(css).toMatch(/\.controls input, \.controls select \{ width: 100%; min-width: 0; max-width: 100%; \}/);
+  });
   it("has the six tabs and moves between them with the arrow keys", async () => {
     await open();
     await dismiss();
