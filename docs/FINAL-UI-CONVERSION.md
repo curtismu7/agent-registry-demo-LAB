@@ -1,6 +1,6 @@
 # Final UI conversion: agent-registry-demo-LAB
 
-Date: 2026-12-02. Canonical standard: `docs/specs/2026-11-29-final-ui-standard.md` at AI-DEMO-Standalone `da1b968c1eb3b4824cc2a685fb261a6a5669a052`, from the read-only `meta-main` checkout. Open #865/#868 are excluded. Baseline: `08598ca4b19674308e1716bbe0ab8c47a974304b`; branch: `final-ui/convert`; implementation head pending exact-head review.
+Date: 2026-12-02. Canonical standard: `docs/specs/2026-11-29-final-ui-standard.md` at AI-DEMO-Standalone `da1b968c1eb3b4824cc2a685fb261a6a5669a052`, from the read-only `meta-main` checkout. Open #865/#868 are excluded. Baseline: `08598ca4b19674308e1716bbe0ab8c47a974304b`; branch: `final-ui/convert`; independently reviewed implementation head `83ee524bdb504161ccab2a72693157e1aae818a7`.
 
 PR: not yet published. Classification: agent run **none** · business story **yes** · Story **no** · video take/e2e **none**. **Tier 2** specification: `docs/specs/2026-12-02-final-ui-conversion.md`.
 
@@ -37,4 +37,6 @@ Evidence directory: `/private/var/folders/mr/z8wwjmr13c30csw2p9btb1q00000gp/T/op
 
 ## Independent review
 
-Initial exact-head read-only review of implementation `5fce005a3e33b729c24aa675c082566c6b83079c` (diff SHA-256 `f462e0cbbac1f08b4328cd46a18a777d8356b35ffd7b7817a5df50343f618c51`) found one P2: presenter preference was not restored on reload. The repair retains URL opt-in, synchronizes `setPresenter`, and adds a regression test that failed on `5fce005` (`aria-pressed=false`) and passes after the one-line fix. **Exact repaired-head re-review PENDING.** The regenerated implementation diff is `/private/var/folders/mr/z8wwjmr13c30csw2p9btb1q00000gp/T/opencode/final-ui-five/registry-review.diff`; its final reviewed commit and SHA-256 are recorded on completion.
+Initial exact-head read-only review of implementation `5fce005a3e33b729c24aa675c082566c6b83079c` (diff SHA-256 `f462e0cbbac1f08b4328cd46a18a777d8356b35ffd7b7817a5df50343f618c51`) found one P2: presenter preference was not restored on reload. The repair retains URL opt-in, synchronizes `setPresenter`, and adds a regression test that failed on `5fce005` (`aria-pressed=false`) and passes after the one-line fix. Exact `859e4b8d5c93afc594141264076eda81526ec2db` review then found no P0–P3 findings.
+
+Final exact-head read-only static review **APPROVED `83ee524bdb504161ccab2a72693157e1aae818a7`, no P0–P3 findings**. The regenerated baseline-to-head binary patch is `/private/var/folders/mr/z8wwjmr13c30csw2p9btb1q00000gp/T/opencode/final-ui-five/registry-review.diff`, SHA-256 `610e0a0ced096f08afb7498ba36dbeb7c82c39e1c6906e61c8c510ec1afecfef`; the reviewer recomputed that checksum against the requested baseline and head. Review evidence: `registry-final-review.md` and `registry-final-review-resumed3.log`. It was static inference only—no tests, browser or GitHub operation—and covers the implementation named above, not any subsequent documentation-only publication metadata.
