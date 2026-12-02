@@ -47,7 +47,7 @@ export default function App() {
   const [tab, setTab] = useState(() => (!window.location.hash && scenarioFor(handoff) ? "lifecycle" : tabFromHash()));
   const [theme, setTheme] = useState(() => (["light", "dark"].includes(read("areg.theme", "")) ? read("areg.theme", "") : "system"));
   const [fontStep, setFontStep] = useState(() => (["S", "M", "L"].includes(read("areg.font", "")) ? read("areg.font", "") : "M"));
-  const [present, setPresent] = useState(() => initPresenter());
+  const [present, setPresent] = useState(() => setPresenter(initPresenter() || read("areg.present", "0") === "1"));
 
   const refresh = useCallback(async () => { const w = await loadWorld(); setWorld(w); return w; }, []);
   useEffect(() => { Promise.all([getCatalog(verticalFor(handoff) || undefined), refresh()]).then(([c]) => setCatalog(c)).catch((e) => setLoadError(e.message)); }, [refresh, handoff]);

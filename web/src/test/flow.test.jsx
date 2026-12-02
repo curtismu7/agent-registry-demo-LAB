@@ -76,6 +76,14 @@ describe("shell", () => {
     await userEvent.selectOptions(screen.getByTestId("vertical-select"), "banking");
     await waitFor(() => expect(screen.getByText(/Alice registers Payments Agent/)).toBeInTheDocument());
   });
+  it("restores the remembered presenter preference on a fresh load", async () => {
+    localStorage.setItem("areg.present", "1");
+    await open();
+    await waitFor(() => expect(screen.getByTestId("presenter")).toHaveAttribute("aria-pressed", "true"));
+    expect(document.documentElement.dataset.presenter).toBe("on");
+    await userEvent.click(screen.getByTestId("presenter"));
+    await waitFor(() => expect(screen.getByTestId("presenter")).toHaveAttribute("aria-pressed", "false"));
+  });
   it("keeps presenter state in sync with its keyboard shortcut", async () => {
     await open();
     await dismiss();
