@@ -28,7 +28,7 @@ export const HELP_SECTIONS = [
   {
     heading: "Mode honesty",
     body: [
-      "Mock by default. If the mode menu offers Real and the lab has a live-check setup, switching reloads every view; otherwise it is refused with the server's reason. Reset clears every mock key, grant, usage counter and event and puts the diagram back."
+      "Mock by default. If the mode control offers Real and the lab has a live-check setup, switching reloads every view; otherwise it is refused with the server's reason. Reset clears every mock key, grant, usage counter and event and puts the diagram back."
     ]
   },
   {

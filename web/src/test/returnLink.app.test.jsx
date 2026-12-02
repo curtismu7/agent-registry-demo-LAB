@@ -45,9 +45,9 @@ describe("return link", () => {
     expect(strip.textContent).toContain("UC39");
     expect(strip.previousElementSibling).toBe(document.querySelector("a.skip"));
     expect(document.querySelector(".banner")).toBeNull();
-    await screen.findByRole("tablist");
+    await screen.findByTestId("top-menu");
     expect(screen.getAllByRole("button", { name: /Back to Customer Agent LAB/ })).toHaveLength(2);
-    expect(document.querySelector("header.shell-bar .tools-right > button.return-link--header")).not.toBeNull();
+    expect(document.querySelector("header.shell-bar .top-menu__extra .return-link--header")).not.toBeNull();
     expect(screen.getByRole("tab", { name: "Lifecycle" })).toHaveAttribute("aria-selected", "true");
     await waitFor(() => expect(screen.getByLabelText("Story")).toHaveValue("S02"));
     expect(screen.getByTestId("vertical-select")).toHaveValue("banking");
@@ -57,7 +57,7 @@ describe("return link", () => {
     window.history.replaceState(null, "", "/?from=customer-agent&uc=UC-NHI2&vertical=healthcare");
     render(<App />);
     expect(screen.getByRole("note", NOTE)).toBeTruthy();
-    await screen.findByRole("tablist");
+    await screen.findByTestId("top-menu");
     expect(screen.getByRole("tab", { name: "Registry" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByTestId("vertical-select")).toHaveValue(VERTICALS[0].id);
   });
@@ -72,7 +72,7 @@ describe("return link", () => {
     for (const q of ["/", "/?from=elsewhere&uc=UC19", "/?from=customer-agent&uc=%3Cb%3E", "/?from=customer-agent&uc=UC19&vertical=a%20b"]) {
       window.history.replaceState(null, "", q);
       render(<App />);
-      await screen.findByRole("tablist");
+      await screen.findByTestId("top-menu");
       expect(screen.queryByRole("note", NOTE)).toBeNull();
       expect(screen.queryByRole("button", { name: /Back to/ })).toBeNull();
       cleanup();

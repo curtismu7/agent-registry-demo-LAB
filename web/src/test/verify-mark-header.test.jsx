@@ -24,7 +24,7 @@ describe("verification mark in the header", () => {
     const restore = withShelf({ shelfUrl: "http://shelf.example", demos: [{ id: "other-lab", verification: mark("in-progress", "In progress") }, { id: "agent-registry-demo", verification: mark("verified", "Verified", { note: "Every story run on the mock" }) }] });
     try {
       const { container } = render(<App />);
-      await screen.findByRole("tablist");
+      await screen.findByTestId("top-menu");
       const bar = within(header(container));
       expect(await bar.findByText("Verified")).toBeInTheDocument();
       expect(bar.getByRole("link", { name: "Shelf" })).toBeInTheDocument();
@@ -40,7 +40,7 @@ describe("verification mark in the header", () => {
       const restore = withShelf(payload);
       try {
         const { container, unmount } = render(<App />);
-        await screen.findByRole("tablist");
+        await screen.findByTestId("top-menu");
         expect(await within(header(container)).findByRole("link", { name: "Shelf" })).toBeInTheDocument(); // the shelf answered, and still no badge
         expect(container.querySelector(".verify")).toBeNull();
         unmount();

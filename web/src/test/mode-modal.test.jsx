@@ -18,7 +18,7 @@ describe("the Real-or-mock modal", () => {
     expect(screen.queryByTestId("mode-modal")).toBeNull();
     unmount();
     render(<App />);
-    await screen.findByRole("tablist");
+    await screen.findByTestId("top-menu");
     expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
@@ -49,7 +49,7 @@ describe("the Real-or-mock modal", () => {
     globalThis.fetch = async (u, i) => { if (String(u) === "/api/info") throw new Error("down"); return f(u, i); };
     try {
       render(<App />);
-      await screen.findByRole("tablist");
+      await screen.findByTestId("top-menu");
       await new Promise((r) => setTimeout(r, 300));
       expect(screen.queryByTestId("mode-modal")).toBeNull();
     } finally { globalThis.fetch = f; }
@@ -61,11 +61,14 @@ describe("the Real-or-mock modal", () => {
     await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
     fireEvent.click(screen.getByTestId("mode-modal-ok"));
     expect(screen.queryByTestId("mode-modal")).toBeNull();
-    await userEvent.selectOptions(await screen.findByTestId("mode-select"), "mock");
+    await userEvent.click(await screen.findByTestId("mode-mock"));
     await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock"));
     fireEvent.click(screen.getByTestId("mode-modal-ok"));
-    // The shell remounts once the switch has refetched its data: retry the pick until it sticks on the final select.
-    await waitFor(async () => { await userEvent.selectOptions(screen.getByTestId("mode-select"), "real"); expect(screen.getByTestId("mode-select")).toHaveValue("real"); }, { timeout: 10000 });
+    // A switch remounts the shell after refetching its data. Retry the click until it reaches the final button.
+    await waitFor(async () => {
+      await userEvent.click(screen.getByTestId("mode-real"));
+      expect(screen.getByTestId("mode-real")).toHaveAttribute("aria-pressed", "true");
+    }, { timeout: 10000 });
     expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 });
