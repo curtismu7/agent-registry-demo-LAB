@@ -59,7 +59,7 @@ describe("Mock/Real toggle", () => {
     live = await startLive({ realAvailable: true });
     render(<App />);
     await screen.findByTestId("mode-seg");
-    await waitFor(() => expect(screen.getByTestId("mode-real")).toHaveAttribute("aria-disabled", "false"));
+    await modePressed("real");
     const f = globalThis.fetch;
     globalThis.fetch = (u, i = {}) => (u === "/api/mode" ? Promise.resolve({ status: 409, json: async () => ({ message: "Real mode is not available: nothing to call." }) }) : f(u, i));
     await chooseMode("mock");
