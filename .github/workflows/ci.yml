@@ -25,7 +25,7 @@ jobs:
       - run: npm ci
       - run: npm test
       # Compare the immutable canonical source used for this conversion and verify the vendored copy's pin.
-      - run: STANDALONE_UI_CANONICAL_URL=https://raw.githubusercontent.com/curtismu7/AI-DEMO-Standalone/547bef5526b48cf6f5383b53c3a1a4214b02f200/shared/standalone-ui.css bash scripts/check-ui-standard.sh
+      - run: STANDALONE_UI_CANONICAL_URL=https://raw.githubusercontent.com/curtismu7/AI-DEMO-Standalone/cfa32d4e3d90d921bd0cdf3a873e3084ac766dda/shared/standalone-ui.css bash scripts/check-ui-standard.sh
       - run: npm run build
   forbidden-strings:
     # Fails if a tracked file holds a string from the forbidden-strings list (one per line), an unlisted UUID in docs,
