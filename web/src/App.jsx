@@ -174,15 +174,13 @@ function Shell({ loadError, ready, info, onSelectMode, modeError, catalog, setCa
             help={{ onClick: () => setHelpOpen(true), title: "What this lab is, and what is simulated" }}
             version={info?.version || null}
             onReset={resetAll}
-            extra={<><ShelfLink /><ReturnLink app="agent-registry-demo" variant="header" /><VerifyMark id="agent-registry-demo" /></>}
+            extra={{
+              node: <><ShelfLink /><ReturnLink app="agent-registry-demo" variant="header" /><VerifyMark id="agent-registry-demo" /></>,
+              sheet: <><ShelfLink /><ReturnLink app="agent-registry-demo" variant="header" /><VerifyMark id="agent-registry-demo" /></>
+            }}
           >
             <nav className="sheet__nav" aria-label="Menu sections">
               {TABS.map(([id, label]) => <a key={id} href={`#/${id}`} id={`sheet-tab-${id}`} aria-current={id === tab ? "page" : undefined} onClick={() => go(id)}>{label}</a>)}
-              <label className="sheet__vertical">Vertical
-                <select aria-label="Vertical" data-testid="sheet-vertical-select" value={catalog.vertical} onChange={(event) => pickVertical(event.target.value)}>
-                  {catalog.verticals.map((v) => <option key={v.id} value={v.id}>{v.id}</option>)}
-                </select>
-              </label>
             </nav>
           </TopMenu>}
       </header>

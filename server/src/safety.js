@@ -44,12 +44,14 @@ export function isReservedHost(host) {
 const NETWORK_URL = /\b(?:https?|wss?|ftp|sftp|ssh|smtp|tcp|udp):\/\/([^\s/?#"'<>\\]+)/gi;
 const EMAIL = /[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)/g;
 const IPV4 = /\b\d{1,3}(?:\.\d{1,3}){3}\b/g;
+// These fixed W3C names identify markup vocabularies; they are not resource requests. An arbitrary xmlns host is not metadata.
+const XML_NAMESPACE = /\s+xmlns(?::xlink)?\s*=\s*(['"])(?:https?:\/\/www\.w3\.org\/2000\/svg|https?:\/\/www\.w3\.org\/1999\/xlink)\1/g;
 const stripAuthority = (a) => a.replace(/^[^@]*@/, '').replace(/:\d+$/, '');
 
 // Every hostname or IP in text that is not reserved. Loopback names in URLs are allowed. Empty = clean.
 export function scanHosts(text) {
   const found = new Set();
-  const s = String(text);
+  const s = String(text).replace(XML_NAMESPACE, '');
   for (const m of s.matchAll(NETWORK_URL)) found.add(stripAuthority(m[1]).toLowerCase());
   for (const m of s.matchAll(EMAIL)) found.add(m[1].toLowerCase());
   for (const m of s.matchAll(IPV4)) found.add(m[0]);

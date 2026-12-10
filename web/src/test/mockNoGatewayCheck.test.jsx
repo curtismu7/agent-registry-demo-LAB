@@ -92,6 +92,7 @@ describe("Version button", () => {
     await screen.findByTestId("top-menu");
     await screen.findByTestId("mode-seg");
     await settle();
+    await userEvent.click(screen.getByTestId("help-menu"));
     await userEvent.click(screen.getByTestId("version"));
     const notes = await screen.findByTestId("release-notes");
     expect(notes).toHaveTextContent(`Version ${version}`);

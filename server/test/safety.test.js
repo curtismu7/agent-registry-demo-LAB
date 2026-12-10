@@ -31,6 +31,15 @@ test('reserved hosts and the host scan', () => {
   assert.deepEqual(scanHosts('see https://real.com/x and 10.1.2.3'), ['10.1.2.3', 'real.com']);
 });
 
+test('host scan: SVG namespace declarations are metadata, while resource URLs stay blocked', () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">';
+  assert.deepEqual(scanHosts(svg), []);
+  assert.deepEqual(scanHosts(`${svg}<image href="https://real.com/x">`), ['real.com']);
+  assert.deepEqual(scanHosts('<svg xmlns="https://real.com/payload">'), ['real.com']);
+  assert.deepEqual(scanHosts('<svg xmlns="ftp://real.com/payload">'), ['real.com']);
+  assert.deepEqual(scanHosts('<svg xmlns:payload="https://real.com/payload">'), ['real.com']);
+});
+
 test('key scan: only sk-MOCK- values are allowed in shipped text', () => {
   assert.deepEqual(scanKeys('sk-MOCK-ABCDEF and sk-MOCK-REAL-UPSTREAM-PLACEHOLDER'), []);
   assert.equal(scanKeys('key sk-proj-abcdefghijklmnop1234').length, 1);
