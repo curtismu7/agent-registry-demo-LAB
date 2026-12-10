@@ -73,6 +73,7 @@ describe("shell", () => {
   });
   it("uses one final-UI header with tabs, one View menu, theme, text size and persona controls", async () => {
     const { container } = await open();
+    await dismiss();
     const bar = container.querySelector("header.shell-bar");
     expect(bar.querySelector('[role="tablist"]')).not.toBeNull();
     expect(container.querySelectorAll('[data-testid="view-menu"]')).toHaveLength(1);
@@ -84,7 +85,9 @@ describe("shell", () => {
     expect(document.documentElement.style.getPropertyValue("--fs")).toBe("18px");
     expect(screen.getByTestId("view-font-L")).toHaveAttribute("aria-pressed", "true");
     await userEvent.keyboard("{Escape}");
-    await userEvent.selectOptions(screen.getByTestId("vertical-select"), "banking");
+    await userEvent.click(screen.getByTestId("view-menu"));
+    await userEvent.click(screen.getByTestId("view-vertical-banking"));
+    await waitFor(() => expect(screen.getByTestId("view-vertical-banking")).toHaveAttribute("aria-pressed", "true"));
     await waitFor(() => expect(screen.getByText(/Alice registers Payments Agent/)).toBeInTheDocument());
   });
   it("restores the remembered presenter preference on a fresh load", async () => {
@@ -362,7 +365,7 @@ describe("raw tab and reset", () => {
     await seedKey(live.api);
     await open();
     await screen.findByRole("button", { name: "Open travel-agent" });
-    await userEvent.click(screen.getByRole("button", { name: "Reset" }));
+    await userEvent.click(screen.getByRole("button", { name: "Reset the lab" }));
     expect(await screen.findByTestId("empty")).toBeInTheDocument();
     expect((await live.api("GET", "/api/registry/keys")).data.response.items).toHaveLength(0);
   });

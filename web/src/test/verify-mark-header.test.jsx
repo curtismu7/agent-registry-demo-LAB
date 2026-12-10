@@ -1,6 +1,6 @@
 import React from "react";
 import { afterEach, beforeAll, afterAll, describe, expect, it } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import App from "../App.jsx";
 import { startLive } from "./liveServer.js";
 
@@ -32,6 +32,12 @@ describe("verification mark in the header", () => {
       expect(container.querySelectorAll(".verify")).toHaveLength(1);
       expect(container.querySelector("[data-testid='top-menu'] .verify")).not.toBeNull();
       expect(bar.getByText("Verified").closest(".verify")).toHaveAttribute("title", expect.stringContaining("Every story run on the mock"));
+      // Compact-menu extras own their own normally-fetched Shelf and verification components (no /api/shelf mock bypass).
+      fireEvent.click(screen.getByTestId("menu-button"));
+      const sheet = within(screen.getByTestId("menu-sheet"));
+      expect(await sheet.findByRole("link", { name: "Shelf" })).toHaveAttribute("href", "http://shelf.example");
+      expect(await sheet.findByText("Verified")).toBeInTheDocument();
+      expect(container.querySelectorAll(".verify")).toHaveLength(2);
     } finally { restore(); }
   });
 

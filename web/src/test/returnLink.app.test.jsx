@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import App from "../App.jsx";
 import ReturnLink from "../return-link/ReturnLink.jsx";
 import { returnLinkFor } from "../return-link/returnTargets.js";
@@ -46,11 +46,20 @@ describe("return link", () => {
     expect(strip.previousElementSibling).toBe(document.querySelector("a.skip"));
     expect(document.querySelector(".banner")).toBeNull();
     await screen.findByTestId("top-menu");
-    expect(screen.getAllByRole("button", { name: /Back to Customer Agent LAB/ })).toHaveLength(2);
+    fireEvent.click(screen.getByTestId("menu-button"));
+    const sheet = within(screen.getByTestId("menu-sheet"));
+    // One action stays in the original hand-off strip; the kit owns one desktop and one compact-menu action.
+    expect(screen.getAllByRole("button", { name: /Back to Customer Agent LAB/ })).toHaveLength(3);
+    expect(within(strip).getByRole("button", { name: /Back to Customer Agent LAB/ })).toBeInTheDocument();
+    expect(document.querySelectorAll("header.shell-bar .top-menu__extra .return-link--header")).toHaveLength(1);
+    expect(sheet.getByRole("button", { name: /Back to Customer Agent LAB/ })).toBeInTheDocument();
+    expect(sheet.getAllByTestId("sheet-vertical-select")).toHaveLength(1);
+    expect(sheet.getByTestId("sheet-vertical-banking")).toHaveAttribute("aria-pressed", "true");
     expect(document.querySelector("header.shell-bar .top-menu__extra .return-link--header")).not.toBeNull();
     expect(screen.getByRole("tab", { name: "Lifecycle" })).toHaveAttribute("aria-selected", "true");
     await waitFor(() => expect(screen.getByLabelText("Story")).toHaveValue("S02"));
-    expect(screen.getByTestId("vertical-select")).toHaveValue("banking");
+    await fireEvent.click(screen.getByTestId("view-menu"));
+    expect(screen.getByTestId("view-vertical-banking")).toHaveAttribute("aria-pressed", "true");
   });
 
   it("UC-NHI2 (no matching story): strip only, defaults kept", async () => {
@@ -59,7 +68,8 @@ describe("return link", () => {
     expect(screen.getByRole("note", NOTE)).toBeTruthy();
     await screen.findByTestId("top-menu");
     expect(screen.getByRole("tab", { name: "Registry" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByTestId("vertical-select")).toHaveValue(VERTICALS[0].id);
+    await fireEvent.click(screen.getByTestId("view-menu"));
+    expect(screen.getByTestId(`view-vertical-${VERTICALS[0].id}`)).toHaveAttribute("aria-pressed", "true");
   });
   it("?from=ai-demo-standalone: the strip names AI Demo Standalone; Back goes to /ai-demo-standalone/", () => {
     window.history.replaceState(null, "", "/?from=ai-demo-standalone&uc=UC-NHI2");
